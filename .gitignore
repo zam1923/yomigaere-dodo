@@ -1,6 +1,9 @@
 # 描画のたびに作られる中間ファイル
 *.json
 !queue/*.json
+!queue/follows/*.json
+!queue/ig_replies/*.json
+!inbox/*.json
 !art/design_canvas/**/*.json
 *_panels.txt
 out/
