@@ -41,4 +41,4 @@
 - 2026-11-26 16時: Meta開発者アカウントの本人確認をとりおが済ませ、ブロック解除。ig_paused を外してIG再開
 - 2026-11-26 夜: Xメンション・IGコメントともに新着なし(受信ファイルは空)。queue/follows/ が空だった(前回の2件はコミットされていなかった)ので、フォロー5件を入れた: nyanmon_jp, kayanuyumi, nichinichi_369, mori2ta, human_tomodachi(どれもダ・ヴィンチWebの作家インタビューでユーザー名を確認)
 - 2026-11-29: リールの音を作り直した(BGMはFluidR3_GM、効果音はButton Sounds。どちらもMIT)。11-28の自動作業3つが利用上限で失敗→第3・4話とほかの投稿をこの日に作った
-- 2026-11-29 夜: 19:37の取り込み前でXメンション・IGコメントは空。`.gitignore` が `queue/follows/` と `queue/ig_replies/` と `inbox/state.json` を無視していて、11-25・11-26のフォローは一度もコミットされていなかった→例外を足して直した。フォロー5件を入れた(nyanmon_jp, kayanuyumi, mori2ta, non_nanka, yamaguchi0p。どれもダ・ヴィンチWebの作家インタビューで確認)。ナガノは公式Xのユーザー名を記事で確かめられず、また見送り
+- 2026-11-29 夜: 19:37の取り込み前でXメンション・IGコメントは空。`.gitignore` が `queue/follows/` と `queue/ig_replies/` と `inbox/state.json` を無視していて、11-25・11-26のフォローは一度もコミットされていなかった→例外を足して直した。フォロー5件を入れた(nyanmon_jp, kayanuyumi, mori2ta, non_nanka, yamaguchi0p。どれもダ・ヴィンチWebの作家インタビューで確認)。ナガノは公式Xのユーザー名を記事で確かめられず、また見送り。取り込みをその場で動かし(19:54)、メンション・コメントは0件、フォロー5件は成功
