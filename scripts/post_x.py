@@ -59,7 +59,38 @@ def send(path, it):
     it["posted_id"] = r.json()["data"]["id"]
     it["posted_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     json.dump(it, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    print("posted", path, it["posted_id"]); return True
+    print("posted", path, it["posted_id"])
+    self_reply(path, it)
+    return True
+
+def resolve_links(text):
+    """{post:0001_ep01.json} を、その投稿のURLに置きかえる。まだ出ていない投稿があれば None"""
+    import re
+    def url(m):
+        p = os.path.join("queue", m.group(1))
+        pid = json.load(open(p, encoding="utf-8")).get("posted_id") if os.path.exists(p) else None
+        if not pid:
+            raise KeyError(m.group(1))
+        return f"https://x.com/yomigaere_dodo/status/{pid}"
+    try:
+        return re.sub(r"\{post:([\w.-]+)\}", url, text)
+    except KeyError as e:
+        print("self_reply skipped: not posted yet", e); return None
+
+def self_reply(path, it):
+    """self_reply があれば、出した投稿にぶら下げて『第1話から読む』などの導線を出す。失敗しても本投稿は成功扱い"""
+    if not it.get("self_reply") or it.get("self_reply_id"):
+        return
+    text = resolve_links(it["self_reply"])
+    if not text:
+        return
+    r = requests.post(f"{API}/tweets", auth=auth(), timeout=60,
+                      json={"text": text, "reply": {"in_reply_to_tweet_id": str(it["posted_id"])}})
+    if not r.ok:
+        print("self_reply failed", path, r.status_code, r.text[:300]); return
+    it["self_reply_id"] = r.json()["data"]["id"]
+    json.dump(it, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print("self_reply", path, it["self_reply_id"])
 
 def post():
     items = due_items()
