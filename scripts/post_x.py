@@ -2,6 +2,7 @@
 
 - approved が true で、posted_id が空で、when が過ぎたものを、古い順に1件だけ投稿する
 - reply_to(相手の投稿ID)がついたものは返信として出す。返信は1回に10件まで
+- `video`(mp4のパス)があれば動画つきで出す(images より優先。分割アップロード→処理待ち)
 - 投稿したら posted_id と posted_at を書き戻す(コミットはワークフロー側)
 - `python scripts/post_x.py check` はキーが使えるかだけを確かめる(投稿しない)
 
@@ -34,6 +35,40 @@ def upload(path):
         print("upload failed", path, r.status_code, r.text[:500]); sys.exit(1)
     return r.json()["data"]["id"]
 
+def upload_video(path):
+    """動画は分割アップロード(initialize → append → finalize → 処理待ち)。X API v2 の /2/media/upload/..."""
+    import time
+    size = os.path.getsize(path)
+    r = requests.post(f"{API}/media/upload/initialize", auth=auth(), timeout=60,
+                      json={"media_type": "video/mp4", "total_bytes": size, "media_category": "tweet_video"})
+    if not r.ok:
+        print("video init failed", path, r.status_code, r.text[:500]); sys.exit(1)
+    mid = r.json()["data"]["id"]
+    with open(path, "rb") as f:
+        i = 0
+        while True:
+            chunk = f.read(4 * 1024 * 1024)
+            if not chunk:
+                break
+            r = requests.post(f"{API}/media/upload/{mid}/append", auth=auth(), timeout=180,
+                              data={"segment_index": str(i)}, files={"media": ("chunk", chunk, "application/octet-stream")})
+            if not r.ok:
+                print("video append failed", i, r.status_code, r.text[:500]); sys.exit(1)
+            i += 1
+    r = requests.post(f"{API}/media/upload/{mid}/finalize", auth=auth(), timeout=60)
+    if not r.ok:
+        print("video finalize failed", r.status_code, r.text[:500]); sys.exit(1)
+    info = (r.json().get("data") or {}).get("processing_info")
+    for _ in range(60):
+        if not info or info.get("state") == "succeeded":
+            return mid
+        if info.get("state") == "failed":
+            print("video processing failed", info); sys.exit(1)
+        time.sleep(info.get("check_after_secs", 5))
+        r = requests.get(f"{API}/media/upload", auth=auth(), timeout=60, params={"command": "STATUS", "media_id": mid})
+        info = (r.json().get("data") or {}).get("processing_info") if r.ok else info
+    print("video processing timeout"); sys.exit(1)
+
 def due_items():
     now = datetime.datetime.now(datetime.timezone.utc)
     items = []
@@ -47,7 +82,10 @@ def due_items():
     return sorted(items)
 
 def send(path, it):
-    media_ids = [upload(img) for img in it.get("images", [])][:4]
+    if it.get("video"):
+        media_ids = [upload_video(it["video"])]
+    else:
+        media_ids = [upload(img) for img in it.get("images", [])][:4]
     body = {"text": it["text"]}
     if media_ids:
         body["media"] = {"media_ids": media_ids}

@@ -42,12 +42,18 @@
 - キャラデザの元データは `art/design_canvas/`(Claude Design のキャンバスと同じもの)
 
 ## ほかの媒体
-- リール動画: 漫画を描いたら `python3 kit/reel.py epNN "第N話　タイトル" "図鑑メモ"` で `reels/epNN.mp4` を作り(音は kit/sound.py が作る: BGMは自作の曲をサウンドフォント FluidR3_GM(MIT)で鳴らし、効果音は Button Sounds(MIT、`kit/sfx/`)の録音を使う。初回は fluidsynth と fluid-soundfont-gm を自動で入れる。各話ファイルの REEL に、コマごとの明暗 mood と効果音 sfx(sparkle/stamp/crack/pop/splash/gulp)を書く。ライセンスの分からない曲や素材は使わない)、その話のキューに `"instagram": {"video": ..., "caption": ...}` を足す。Instagramのキー(IG_USER_ID / IG_ACCESS_TOKEN)が Secrets に入るまでは、自動で飛ばされる
+- アニメ(うごき机)とリール動画(とりおの指示、2026-12-02「今後リールはこれ」): 漫画を描いたら、その話のアニメ版を `episodes/epNN_anime.py` に書き、リポジトリの直下から `python3 episodes/epNN_anime.py` を実行する。`anime/epNN.json`(うごき机の作品ファイル。とりおが開いて直せる)、`anime/epNN.mp4`(横・X用)、`reels/epNN.mp4`(縦のリール)ができる。書き方と部品は `kit/anime.py` の先頭、見本は `episodes/ep01_anime.py`。うごき机の本体は `kit/ugoki/index.html`(公開中のツール https://claude.ai/artifact/NHMK39DFfYQ8a4ENYrzhiE の写し)。音はうごき机の中の音づくりで作るので、ライセンスの心配はない
+  - コマを増やして、もっと動かす(とりおの指示): 歩き・走りは2枚の交互にせず最低4枚を2〜3コマ打ち。跳ぶ・驚く・着地は「ため→伸び→戻り」を別の絵で描く。顔のアップにはまばたきと口の開閉。止まった層だけのカットを作らない。スライドやカメラだけでごまかさない
+  - 16体の声は鳴き声だけ(人間の言葉を話さない)。人間と16体以外は黒い影。テロップは、カメラが動いても切れない位置(1000×560の座標で左上 90,56 より内側)に置く
+  - できたら `anime/epNN_sheet.jpg`(3秒ごとの一覧)と、数か所のコマを自分の目で見て、絵や音のずれを直してから出す
+  - 漫画のキューの `"instagram": {"video": "reels/epNN.mp4", ...}` は、このアニメのリールにする。古い `kit/reel.py`(漫画のコマを流すだけ)は、アニメが作れなかったときの予備
+- Xのアニメ投稿(とりおの指示、2026-12-02「週の中でこれ入れてこ。漫画と並行で」): 毎週1本、その週かそれまでの話のアニメ版を、漫画のない日の21時に動画で出す。キューに `"video": "anime/epNN.mp4"` を書く(post_x.py が分割アップロードで動画を出す。images は付けない)。本文は1行の引き＋ `#よみがえれドードー #絶滅動物 #創作アニメ`、`self_reply` で漫画の第1話とその話へつなぐ。尺は2分20秒以内(Xの上限)
 - LINEスタンプ: とりおの担当(こだわりがあるため)。Claudeは頼まれたときだけ手伝う。新しい弾を勝手に作らない。参考までに第1弾トト8種の素材は `stamps/`(`python3 stamps/make_set1.py`、文言は `stamps/set1_listing.md`)。LINE Creators Market には下書き(スタンプID 49468854、編集中)がある
+  - 2026-12-02 とりおの依頼で、動くスタンプ(アニメーションスタンプ)トト8種を作った: `python3 stamps/make_anim1.py` → `stamps/anim1/`、申請用 `stamps/anim1_line.zip`。とりおの方針: スタンプは文字に頼らず、動きと場面で気持ちを出す(おはよう＝巣から飛び起きる、いただきます＝木の実をもぐもぐ など)。寝床は葉っぱの巣、食べ物は木の実(人間の道具は使わない)。LINEの仕様: 320×270以内・透過・5〜20フレーム・ループ込み4秒以内・1個1MB以下
 - 反応レポート: GitHub Actions `monthly-report` が毎月1日に `reports/YYYY-MM.md` を作る。毎週の制作では最新のレポートを読み、よく見られた種類やキャラを次の週に反映する
 
 ## 投稿
-- `queue/NNNN_*.json` に1投稿ずつ置く: `when`(ISO時刻、+09:00)、`text`、`images`(最大4枚)、`approved`、`posted_id`
+- `queue/NNNN_*.json` に1投稿ずつ置く: `when`(ISO時刻、+09:00)、`text`、`images`(最大4枚) か `video`(mp4を1本)、`approved`、`posted_id`
 - 漫画の投稿には、1行の引き（その話を読みたくなる一文）と `#創作漫画 #4コマ漫画` を入れ、`self_reply` に `第1話から読む→ {post:0001_ep01.json}\n前の話→ {post:<前の話のファイル名>}` を付ける（出した直後に post_x.py が自分の投稿へ返信でぶら下げる）
 - 承認はClaudeが自分でする(2026-11-25 とりおが一任)。3周の見直しで問題がなく、世界の決まりと史実の確認を満たしたものは `"approved": true` にして出す。少しでも迷うものは `false` のまま残し、理由を `canon/settei_note.md` に書く
 - GitHub Actions の `post-to-x` が毎時、時刻の来た承認済みを1件ずつ投稿して `posted_id` を書き戻す
