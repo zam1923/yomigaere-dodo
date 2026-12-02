@@ -14,9 +14,10 @@ TT = lambda k='n': ch('トト', k)
 logo = logoIntact.B3i('t1').replace('rx="28"','rx="0"',1)
 logo = re.sub(r'<rect x="12" y="12"[^>]*/><rect x="20" y="20"[^>]*/>','',logo)
 logo = logo.replace('<svg viewBox="0 0 900 440" width="900" height="440"','<svg viewBox="0 0 900 440" x="0" y="0" width="1000" height="560" preserveAspectRatio="xMidYMid slice"',1)
-cut(len=60, scene='タイトル', memo='タイトル。割れる前のたまごのロゴ。', camNote='T.U.（ゆっくり寄る）', se='', serif='', inn='FI', out='cut',
+cut(len=84, scene='タイトル', memo='タイトル。割れる前のたまごのロゴ。', camNote='T.U.（ゆっくり寄る）', se='', serif='', inn='FI', out='cut',
     layers=[('BG', {1: img('c1bg', doc(logo, ['t1']), False)}, [(0,1)], [])],
-    cam=[dict(f=0,x=640,y=360,z=1,r=0,s=0,e='linear'), dict(f=59,x=640,y=360,z=1.06,r=0,s=0,e='linear')])
+    cam=[dict(f=0,x=640,y=360,z=1,r=0,s=0,e='linear'), dict(f=83,x=640,y=360,z=1.08,r=0,s=0,e='linear')],
+    sounds=[TITLE])
 
 # ---- C2 1662年 浜
 u='p2'; bg = envs.island(u)+dusk(u)+'<circle cx="160" cy="250" r="40" fill="#f6d38a" opacity=".85"/>'+ship(u,760,256,1.0)+''.join(E.footprint(x,y,.8,90) for x,y in [(300,470),(350,478),(400,470)])

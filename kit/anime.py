@@ -51,6 +51,9 @@ def img(key, svg, alpha):
 def cut(**k):
     cuts.append(k); return k
 
+USED_TITLE_VOICE = False
+VOICE_CREDIT = '声: HTS voice「メイ」名古屋工業大学 (CC BY 3.0)、「tohoku-f01」東北大学 (CC BY 4.0)'
+TITLE = ('file', 'anime/voice/title.wav', 6)   # タイトルのカットの sounds にこれを入れると、頭に子どもたちの「よみがえれー、ドードー！」が入る
 SE_NAME = {'don': 'ドン', 'kira': 'キラーン', 'kotsun': 'コツン', 'pon': 'ポン', 'fuwa': 'ふわっ', 'pyon': 'ぴょん', 'shu': 'シュッ', 'ashi': 'あしおと', 'piko': 'ピコッ', 'bubu': 'ブブー'}
 MOOD_NAME = {'shin': 'しんみり', 'waku': 'わくわく', 'hono': 'ほのぼの', 'fushi': 'ふしぎ'}
 HEAD = '<html><head><link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet"><style>html,body{margin:0;background:transparent}</style></head><body>'
@@ -86,7 +89,13 @@ def _project(pid, name, srcs):
             layers.append(lay)
         snds = []
         for kind, what, f in c.get('sounds', []):
-            s = {'id': nid(), 'f': f, 'kind': {'se': 'se', 'bgm': 'bgm', 'voice': 'serif'}[kind], 'vol': 1, 'span': kind == 'bgm'}
+            s = {'id': nid(), 'f': f, 'kind': {'se': 'se', 'bgm': 'bgm', 'voice': 'serif', 'file': 'serif'}[kind], 'vol': 1, 'span': kind == 'bgm'}
+            if kind == 'file':   # 録った・作った音声ファイル（例: anime/voice/title.wav）
+                import wave
+                fp = os.path.join(ROOT, what); wv = wave.open(fp)
+                s.update(name=os.path.basename(what), src='data:audio/wav;base64,'+base64.b64encode(open(fp, 'rb').read()).decode(), dur=wv.getnframes()/wv.getframerate())
+                if what.endswith('title.wav'): s['name'] = '「よみがえれ、ドードー！」（子どもたちの声）'; global USED_TITLE_VOICE; USED_TITLE_VOICE = True
+                snds.append(s); continue
             if kind == 'se':
                 s['name'] = SE_NAME.get(what, what); s['vol'] = 1 if what == 'don' else .8; g = {'type': 'se', 'kind': what}
             elif kind == 'bgm':
@@ -120,10 +129,11 @@ def _reel(pw, title, memo, hvideo, out, tmp):
     F = '<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">'
     head = f'<div style="position:absolute;top:250px;width:1080px;text-align:center"><div style="font-size:66px;font-weight:900;color:#a9bdb6;-webkit-text-stroke:8px #5b4636;paint-order:stroke fill;letter-spacing:6px">よみがえれ、ドードー</div><div style="margin-top:26px;font-size:44px;font-weight:900;color:#5b4636">{title}</div></div>'
     body = 'margin:0;width:1080px;height:1920px;background:#f6efe2;font-family:Zen Maru Gothic;position:relative;color:#5b4636'
+    credit = f'<div style="position:absolute;top:1700px;width:1080px;text-align:center;font-size:22px;color:#9a8572">{VOICE_CREDIT}</div>' if USED_TITLE_VOICE else ''
     b = pw.chromium.launch(); pg = b.new_page(viewport={'width': 1080, 'height': 1920})
     frame = '<div style="position:absolute;top:640px;left:0;width:1080px;height:608px;background:#5b4636"></div>'
     pg.set_content(f'<html><head>{F}</head><body style="{body}">{head}{frame}</body></html>'); pg.wait_for_timeout(1500); pg.screenshot(path=f'{tmp}/base.png')
-    pg.set_content(f'<html><head>{F}</head><body style="{body}">{head}<div style="position:absolute;top:760px;left:80px;width:840px;padding:40px;background:#fff8ee;border-radius:30px;font-size:42px;line-height:1.65"><b>図鑑メモ</b><br>{memo}</div><div style="position:absolute;top:1400px;width:1080px;text-align:center;font-size:58px;font-weight:900;color:#9a8572">つづく</div></body></html>')
+    pg.set_content(f'<html><head>{F}</head><body style="{body}">{head}<div style="position:absolute;top:760px;left:80px;width:840px;padding:40px;background:#fff8ee;border-radius:30px;font-size:42px;line-height:1.65"><b>図鑑メモ</b><br>{memo}</div><div style="position:absolute;top:1400px;width:1080px;text-align:center;font-size:58px;font-weight:900;color:#9a8572">つづく</div>{credit}</body></html>')
     pg.wait_for_timeout(1500); pg.screenshot(path=f'{tmp}/end.png'); b.close()
     dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', hvideo], capture_output=True, text=True).stdout.strip())
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-t', f'{dur:.3f}', '-i', f'{tmp}/base.png', '-i', hvideo, '-loop', '1', '-t', '3', '-i', f'{tmp}/end.png',
@@ -159,4 +169,5 @@ def make(ep, name, title, memo, reel=True, reel_name=None):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', hpath, '-vf', 'fps=1/3,scale=320:-1,tile=5x4', '-frames:v', '1', os.path.join(ROOT, 'anime', ep+'_sheet.jpg')], check=True)
         if reel:
             _reel(pw, title, memo, hpath, os.path.join(ROOT, 'reels', (reel_name or ep)+'.mp4'), tmp)
+    if USED_TITLE_VOICE: print('この動画には子どもたちの声が入っています。投稿文に次の1行を入れること →', VOICE_CREDIT)
     print('ok', jpath, hpath, f'{len(proj["cuts"])}カット', f'{sum(c["len"] for c in proj["cuts"])}コマ', f'{os.path.getsize(hpath)//1024}KB')
