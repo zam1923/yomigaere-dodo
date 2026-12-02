@@ -52,7 +52,7 @@ def cut(**k):
     cuts.append(k); return k
 
 USED_TITLE_VOICE = False
-VOICE_CREDIT = '声: HTS voice「メイ」名古屋工業大学 (CC BY 3.0)、「tohoku-f01」東北大学 (CC BY 4.0)'
+VOICE_CREDIT = '声: HTS voice「メイ」「タクミ」名古屋工業大学 (CC BY 3.0)、「tohoku-f01」東北大学 (CC BY 4.0)'
 TITLE = ('file', 'anime/voice/title.wav', 6)   # タイトルのカットの sounds にこれを入れると、頭に子どもたちの「よみがえれー、ドードー！」が入る
 SE_NAME = {'don': 'ドン', 'kira': 'キラーン', 'kotsun': 'コツン', 'pon': 'ポン', 'fuwa': 'ふわっ', 'pyon': 'ぴょん', 'shu': 'シュッ', 'ashi': 'あしおと', 'piko': 'ピコッ', 'bubu': 'ブブー'}
 MOOD_NAME = {'shin': 'しんみり', 'waku': 'わくわく', 'hono': 'ほのぼの', 'fushi': 'ふしぎ'}
