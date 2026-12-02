@@ -1,4 +1,4 @@
-"""アニメの頭に入れる「よみがえれ、ドードー！」の声（子どもっぽい声が何人も重なる）を作る。
+"""アニメの頭に入れる「よみがえれ、ドードー。」の声（1人・ほんわか）を作る。
 python3 kit/voice_title.py → anime/voice/title.wav（毎話これを使い回す。作り直すときだけ実行）
 
 声の元（どちらも無料・クレジット表記で使える）:
@@ -80,35 +80,27 @@ def voice(f0, sp, ap, pitch, formant, swing=1.0):
     return y/np.max(np.abs(y))
 
 def main():
+    """とりおの指示(12-02): 声は1人、ほんわかした感じで。加工はほとんどせず、ゆっくり・やわらかく"""
+    import pyopenjtalk
+    from pyopenjtalk.htsengine import HTSEngine
     fetch()
-    src = {k: analyze(tts(v)) for k, v in {
-        'mei': f'{CACHE}/mei_happy.htsvoice', 'mei_a': f'{CACHE}/mei_angry.htsvoice',
-        'takumi': f'{CACHE}/takumi_happy.htsvoice', 'tohoku': f'{CACHE}/tohoku/tohoku-f01-happy.htsvoice'}.items()}
-    base = feat(src['mei'][1])
-    al = {}
-    for k, (f0, sp, ap) in src.items():   # みんなを「メイ」のタイミングに合わせる
-        ix = np.arange(len(base)) if k == 'mei' else dtw_path(base, feat(sp))
-        al[k] = (f0[ix], sp[ix], ap[ix])
-    V = [  # (元の声, 高さ, 声の細さ, 抑揚, 左右, 音量)
-        ('mei', 1.45, 1.16, 1.2, -0.6, 1.0),     # 高い女の子
-        ('mei', 1.8, 1.27, 1.4, 0.75, .7),       # 小さい子
-        ('mei_a', 1.35, 1.12, 1.5, 0.1, .85),    # 張り上げる子
-        ('takumi', 2.0, 1.14, 1.2, -0.3, .95),   # 男の子
-        ('takumi', 2.3, 1.22, 1.6, 0.4, .75),    # 元気な男の子
-        ('tohoku', 1.4, 1.2, 1.3, 0.55, .9),     # ちがう声の女の子
-    ]
-    ys = [(voice(*al[k], p, fm, sw)*g, pan) for k, p, fm, sw, pan, g in V]
-    n = min(len(y) for y, _ in ys); lead = int(0.05*SR)
-    out = np.zeros((n+lead+int(0.25*SR), 2))
-    for y, pan in ys:
-        l, r = np.sqrt((1-pan)/2), np.sqrt((1+pan)/2)
-        out[lead:lead+n, 0] += y[:n]*l; out[lead:lead+n, 1] += y[:n]*r
-    out = out/np.max(np.abs(out))*0.89
-    fade = int(0.06*SR); out[lead+n-fade:lead+n] *= np.linspace(1, 0, fade)[:, None]
+    e = HTSEngine(f'{CACHE}/mei_happy.htsvoice'.encode())
+    e.set_speed(0.86); e.add_half_tone(1.5)
+    x = np.asarray(e.synthesize(pyopenjtalk.extract_fullcontext('よみがえれ、ドードー。')), dtype=np.float64)
+    sr = e.get_sampling_frequency()
+    x = np.interp(np.linspace(0, len(x)-1, int(len(x)*SR/sr)), np.arange(len(x)), x)
+    th = 0.02*np.max(np.abs(x)); i = np.argmax(np.abs(x) > th); j = len(x)-np.argmax(np.abs(x[::-1]) > th)
+    x = x[i:j]
+    # やわらかく: 高い音を少し丸める（ゆるい低域通過）
+    k = np.exp(-np.arange(-24, 25)**2/(2*3.0**2)); k /= k.sum(); x = np.convolve(x, k, 'same')*.6+x*.4
+    lead = int(0.05*SR); out = np.concatenate([np.zeros(lead), x, np.zeros(int(0.25*SR))])
+    out = out/np.max(np.abs(out))*0.8
+    fi = int(0.02*SR); out[lead:lead+fi] *= np.linspace(0, 1, fi)
+    fo = int(0.08*SR); out[lead+len(x)-fo:lead+len(x)] *= np.linspace(1, 0, fo)
     os.makedirs(os.path.join(ROOT, 'anime', 'voice'), exist_ok=True)
     p = os.path.join(ROOT, 'anime', 'voice', 'title.wav')
     with wave.open(p, 'wb') as w:
-        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((out*32767).astype('<i2').tobytes())
     print('ok', p, f'{len(out)/SR:.2f}秒')
 
