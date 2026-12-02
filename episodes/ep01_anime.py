@@ -14,9 +14,9 @@ TT = lambda k='n': ch('トト', k)
 logo = logoIntact.B3i('t1').replace('rx="28"','rx="0"',1)
 logo = re.sub(r'<rect x="12" y="12"[^>]*/><rect x="20" y="20"[^>]*/>','',logo)
 logo = logo.replace('<svg viewBox="0 0 900 440" width="900" height="440"','<svg viewBox="0 0 900 440" x="0" y="0" width="1000" height="560" preserveAspectRatio="xMidYMid slice"',1)
-cut(len=84, scene='タイトル', memo='タイトル。割れる前のたまごのロゴ。', camNote='T.U.（ゆっくり寄る）', se='', serif='', inn='FI', out='cut',
+cut(len=120, scene='タイトル', memo='タイトル。割れる前のたまごのロゴ。', camNote='T.U.（ゆっくり寄る）', se='', serif='', inn='FI', out='cut',
     layers=[('BG', {1: img('c1bg', doc(logo, ['t1']), False)}, [(0,1)], [])],
-    cam=[dict(f=0,x=640,y=360,z=1,r=0,s=0,e='linear'), dict(f=83,x=640,y=360,z=1.08,r=0,s=0,e='linear')],
+    cam=[dict(f=0,x=640,y=360,z=1,r=0,s=0,e='linear'), dict(f=119,x=640,y=360,z=1.08,r=0,s=0,e='linear')],
     sounds=[TITLE])
 
 # ---- C2 1662年 浜

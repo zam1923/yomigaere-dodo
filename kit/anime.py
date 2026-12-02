@@ -53,7 +53,7 @@ def cut(**k):
 
 USED_TITLE_VOICE = False
 VOICE_CREDIT = '声: HTS voice「メイ」名古屋工業大学 (CC BY 3.0)'
-TITLE = ('file', 'anime/voice/title.wav', 6)   # タイトルのカットの sounds にこれを入れると、頭に子どもたちの「よみがえれー、ドードー！」が入る
+TITLE = ('file', 'anime/title_jingle.wav', 0)   # タイトルのカットの sounds にこれを入れると、毎回同じタイトル曲（約5秒）が流れる
 SE_NAME = {'don': 'ドン', 'kira': 'キラーン', 'kotsun': 'コツン', 'pon': 'ポン', 'fuwa': 'ふわっ', 'pyon': 'ぴょん', 'shu': 'シュッ', 'ashi': 'あしおと', 'piko': 'ピコッ', 'bubu': 'ブブー'}
 MOOD_NAME = {'shin': 'しんみり', 'waku': 'わくわく', 'hono': 'ほのぼの', 'fushi': 'ふしぎ'}
 HEAD = '<html><head><link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet"><style>html,body{margin:0;background:transparent}</style></head><body>'
@@ -94,7 +94,7 @@ def _project(pid, name, srcs):
                 import wave
                 fp = os.path.join(ROOT, what); wv = wave.open(fp)
                 s.update(name=os.path.basename(what), src='data:audio/wav;base64,'+base64.b64encode(open(fp, 'rb').read()).decode(), dur=wv.getnframes()/wv.getframerate())
-                if what.endswith('title.wav'): s['name'] = '「よみがえれ、ドードー。」（タイトルの声）'; global USED_TITLE_VOICE; USED_TITLE_VOICE = True
+                if what.endswith('title_jingle.wav'): s.update(name='タイトル曲', kind='bgm')
                 snds.append(s); continue
             if kind == 'se':
                 s['name'] = SE_NAME.get(what, what); s['vol'] = 1 if what == 'don' else .8; g = {'type': 'se', 'kind': what}
