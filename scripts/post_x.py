@@ -2,6 +2,7 @@
 
 - approved が true で、posted_id が空で、when が過ぎたものを、古い順に1件だけ投稿する
 - reply_to(相手の投稿ID)がついたものは返信として出す。返信は1回に10件まで
+- `delete_first`(投稿IDのリスト)があれば、出す前にその自分の古い投稿を消す(差し替え用)
 - `video`(mp4のパス)があれば動画つきで出す(images より優先。分割アップロード→処理待ち)
 - 投稿したら posted_id と posted_at を書き戻す(コミットはワークフロー側)
 - `python scripts/post_x.py check` はキーが使えるかだけを確かめる(投稿しない)
@@ -81,7 +82,20 @@ def due_items():
             items.append((when, p, it))
     return sorted(items)
 
+def delete_old(path, it):
+    """delete_first にある自分の古い投稿を消す(差し替え用)。消えたら deleted_at を書く。すでに無いもの(404)も消えた扱い"""
+    for tid in it.get("delete_first", []):
+        r = requests.delete(f"{API}/tweets/{tid}", auth=auth(), timeout=60)
+        if not (r.ok or r.status_code == 404):
+            print("delete failed", tid, r.status_code, r.text[:300]); return False
+        print("deleted", tid)
+    it["deleted_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    json.dump(it, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    return True
+
 def send(path, it):
+    if it.get("delete_first") and not it.get("deleted_at"):
+        if not delete_old(path, it): return False
     if it.get("video"):
         media_ids = [upload_video(it["video"])]
     else:
