@@ -1,5 +1,6 @@
 {
   "username": "tanagi_boboboei",
   "reason": "ネコとトラ、サメとキツネなど動物たちのやさしい友情漫画",
-  "approved": true
+  "approved": true,
+  "error": "follow 403 {\"detail\":\"Your account is temporarily locked. Please log in to https://x.com to unlock your account.\",\"status\":403,\"tit"
 }
