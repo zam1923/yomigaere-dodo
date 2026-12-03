@@ -49,3 +49,4 @@
 - 2026-12-02 夜: Xメンション・IGコメントとも新着なし(受信ファイルは空、19:37の取り込みは未実行)。フォロー3件をキュー: kanadekun913, wanwanyan112(ダ・ヴィンチWebの作家インタビューで確認), tanagi_boboboei(ダ・ヴィンチWeb公式Xの紹介投稿で確認)
 - 2026-12-02 21:02: post-now 失敗。アニメ動画(anime/ep01.mp4)のアップロード開始で X API が 403「Your account is temporarily locked. Please log in to https://x.com to unlock your account.」→Xアカウントが一時ロック中。とりおが x.com にログインして解除するまで、Xへの投稿は全部止まる
 - 2026-12-03 夜: Xメンション・IGコメントとも新着なし(19:37の取り込みは未実行)。12-03 00:34の post-to-x もまだ403「account temporarily locked」で、ロックは続いている。ロック中に自動フォローを重ねると凍結の危険が上がるので、今日は新しいフォローを足さない(前日の3件 kanadekun913, wanwanyan112, tanagi_boboboei は未実行のままキューにある)。解除されてから再開する
+- 2026-12-03 21:02: post-now 失敗。アニメ ep01 の動画アップロード開始で X が 403「アカウントが一時ロック中(x.com にログインして解除)」。ロックが解けるまで投稿は出ない
